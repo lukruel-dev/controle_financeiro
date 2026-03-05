@@ -1,0 +1,96 @@
+Controle Financeiro com Cartões (fech. 21, venc. 5) e Gamificação
+Objetivo Construir um app web de controle financeiro pessoal, baseado em orçamento mensal por categoria, com suporte a cartões de crédito, alertas próximos ao fechamento da fatura e gamificação.
+Requisitos principais
+Dashboard mensal: Receitas, Despesas, Saldo, pizza por categoria, barra “Mês no Azul”.
+Orçamento por categoria: ORÇADO (editável) vs REALIZADO (calculado) com barra de progresso (verde <80%, amarelo 80–100%, vermelho >100%).
+Lançamentos: receita/despesa, data, valor, categoria, descrição, método de pagamento (dinheiro/pix/débito/crédito). Se crédito, selecionar cartão e vincular/sugerir fatura.
+Cartões de crédito: fechamento 21, vencimento 5, regra do dia do fechamento = “perguntar” (usuário escolhe se compra do dia 21 cai na fatura atual ou próxima). Fatura com status (aberta/fechada/paga), total e pagamento.
+Alertas: se compra no cartão ocorrer ≤2 dias antes do fechamento (dias 19, 20, 21), exibir alerta para conferir em qual fatura entrou e permitir override manual.
+Gamificação: XP (+5 por lançamento, +20 por revisar/conciliar fatura, +50 por “Mês no Azul”), níveis, badges (Sem Estouro, Cartão em Dia, Categoriação Ninja, Mês no Azul), streak diário e missões semanais.
+Visão anual: consolidação por ano (espelha “2026” da planilha).
+
+Quero que as categorias de receitas e despesas tenham exatamente a seguinte configuração, considerando títulos e subtítulos, tanto em "Definir Orçamentos Mensais" quanto no lançamento de despesas e receitas:
+Receitas:
+Salário Bruto
+Função Gratificada/Cargo em Comissão
+13º Salário e Férias
+Aluguéis
+Outras Rendas/Ajustes
+Rendimento Total
+Despesas:
+Açougue/peixaria
+Feira/quitanda/fruteira
+Padaria
+Supermercado
+Vestuário
+Móveis/decoração/eletrodomésticos/eletrônicos
+Lavanderia/tinturaria
+Farmácia
+Empregados
+mensalistas
+diaristas
+Imóvel
+aluguel/prestação
+condomínio
+manutenção
+IPTU
+Água
+Energia Elétrica
+Gás
+Celular
+Internet
+Automóvel
+aluguel/prestação
+seguro
+combustível
+manutenção
+IPVA
+multas
+pedágios
+estacionamento/lavagem
+Transporte
+Seguros
+saúde
+vida
+residencial
+Alimentação
+Escola dos filhos
+Lanche escolar dos filhos
+Mesada dos filhos
+Educação complementar
+Impostos
+Previdência Social
+Previdência Privada
+Tarifas financeiras
+Empréstimos
+Investimentos
+Viagens/finais de semana
+Assinaturas
+Livros/discos
+Esportes/clube/academia/sindicatos
+Diversão/lazer
+Restaurantes e Tele-entregas
+Consultas médicas/cuidados pessoais
+Presentes
+Pets
+Pagamento de dívidas
+Pensão
+Outros/ajustes
+
+Modelo de dados (mínimo)
+Category {id, nome, tipo: receita|despesa, ativa}
+Budget {id, mes: YYYY-MM, categoryId, valorOrcado}
+Transaction {id, type, date, amount, categoryId, paymentMethod, cardId?, invoiceId?, notes, status}
+CreditCard {id, nome, closingDay=21, dueDay=5, onClosingDayRule='ask'}
+Invoice {id, cardId, fechamentoRef: YYYY-MM, status: open|closed|paid, total, dueDate}
+Gamification {xp, level, streak, badges[], missions[]}
+Critérios de aceite
+Compra dia 19/03 no cartão: alerta exibido e fatura sugerida (fecha 21/03, vence 05/04).
+Compra dia 21/03: perguntar se entra na fatura atual ou próxima.
+Barra de orçamento muda de cor conforme percentual e impede badge “Sem Estouro” se alguma categoria >100%.
+Marcar fatura como paga atualiza saldo e concede XP.
+Dashboard exibe corretamente Receita, Despesa e Saldo do mês selecionado.
+Tecnologia/UX
+React + TypeScript + Tailwind + Zustand (ou Context) + LocalStorage.
+Gráficos com Recharts/Chart.js; ícones Lucide.
+Formatação pt-BR, moeda BRL, datas dd/mm/aaaa, mobile-first.
