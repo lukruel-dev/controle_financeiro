@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Controle Financeiro — Luciano 2026</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#22c55e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CF 2026" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+/* ── CSS VARIABLES (tema) ─────────────────────────────────── */
+:root {
+  --bg-page:    #0f172a;
+  --bg-sidebar: #020617;
+  --bg-card:    #1e293b;
+  --bg-input:   #0f172a;
+  --bg-row:     #0f172a;
+  --border:     #334155;
+  --text:       #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-subtle:#64748b;
+  --scroll-track:#1e293b;
+  --scroll-thumb:#475569;
+  --nav-hover:  #1e293b;
+  --nav-active-bg: #052e16;
+  --nav-active-text: #22c55e;
+  --btn-sec-bg: #334155;
+  --btn-sec-text:#cbd5e1;
+  --btn-sec-hover:#475569;
+}
+html.light {
+  --bg-page:    #f1f5f9;
+  --bg-sidebar: #e2e8f0;
+  --bg-card:    #ffffff;
+  --bg-input:   #f8fafc;
+  --bg-row:     #f8fafc;
+  --border:     #cbd5e1;
+  --text:       #0f172a;
+  --text-muted: #475569;
+  --text-subtle:#64748b;
+  --scroll-track:#e2e8f0;
+  --scroll-thumb:#94a3b8;
+  --nav-hover:  #ffffff;
+  --nav-active-bg: #dcfce7;
+  --nav-active-text: #15803d;
+  --btn-sec-bg: #e2e8f0;
+  --btn-sec-text:#334155;
+  --btn-sec-hover:#cbd5e1;
+}
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg-page); color:var(--text); transition:background .2s,color .2s; }
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--scroll-track); }
+::-webkit-scrollbar-thumb { background:var(--scroll-thumb); border-radius:3px; }
+.animate-in { animation:fadeIn .25s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.progress-bar { height:8px; border-radius:4px; background:var(--border); overflow:hidden; }
+.progress-fill { height:100%; border-radius:4px; transition:width .5s ease; }
+.card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+.btn { padding:8px 16px; border-radius:8px; font-weight:600; cursor:pointer; transition:all .15s; border:none; font-size:14px; }
+.btn-primary { background:#22c55e; color:#fff; }
+.btn-primary:hover { background:#16a34a; }
+.btn-secondary { background:var(--btn-sec-bg); color:var(--btn-sec-text); }
+.btn-secondary:hover { background:var(--btn-sec-hover); }
+.btn-danger { background:#ef4444; color:#fff; }
+.btn-danger:hover { background:#dc2626; }
+.btn-warning { background:#f59e0b; color:#fff; }
+.btn-warning:hover { background:#d97706; }
+input,select,textarea { background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); width:100%; outline:none; font-size:14px; }
+input:focus,select:focus,textarea:focus { border-color:#22c55e; }
+label { font-size:13px; color:var(--text-muted); margin-bottom:4px; display:block; }
+.badge-chip { padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:8px; cursor:pointer; transition:all .15s; color:var(--text-muted); font-weight:500; }
+.nav-item:hover { background:var(--nav-hover); color:var(--text); }
+.nav-item.active { background:var(--nav-active-bg); color:var(--nav-active-text); }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+.modal { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:28px; max-width:520px; width:100%; max-height:90vh; overflow-y:auto; }
+.xp-bar { height:10px; border-radius:5px; background:var(--border); overflow:hidden; }
+.xp-fill { height:100%; border-radius:5px; background:linear-gradient(90deg,#22c55e,#86efac); transition:width .6s ease; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; padding:10px 12px; font-size:12px; color:var(--text-subtle); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); }
+td { padding:10px 12px; border-bottom:1px solid var(--border); font-size:14px; color:var(--text); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--bg-row); }
+.alert-banner { background:#422006; border:1px solid #ea580c; border-radius:10px; padding:12px 16px; display:flex; align-items:center; gap:12px; }
+.notif-dot { width:8px; height:8px; background:#ef4444; border-radius:50%; display:inline-block; }
+@media print {
+  aside,.no-print { display:none!important; }
+  body { background:#fff!important; color:#000!important; }
+  .card { border:1px solid #ccc!important; background:#fff!important; }
+  td,th { color:#000!important; border-color:#ccc!important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } = React;
+
+/* ══════════════════════════════════════════════════════════
+   DADOS INICIAIS
+══════════════════════════════════════════════════════════ */
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MONTH_NAMES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const INCOME_CATS = [
+  { id:'sal',  name:'Salário Bruto', tipo:'receita' },
+  { id:'fg',   name:'Função Gratificada/Cargo em Comissão', tipo:'receita' },
+  { id:'dec',  name:'13º Salário e Férias', tipo:'receita' },
+  { id:'alg',  name:'Aluguéis', tipo:'receita' },
+  { id:'orend',name:'Outras Rendas/Ajustes', tipo:'receita' },
+];
+
+const EXPENSE_CATS = [
+  { id:'acou',  name:'Açougue/peixaria', tipo:'despesa', group:'Alimentação' },
+  { id:'feir',  name:'Feira/quitanda/fruteira', tipo:'despesa', group:'Alimentação' },
+  { id:'pad',   name:'Padaria', tipo:'despesa', group:'Alimentação' },
+  { id:'sup',   name:'Supermercado', tipo:'despesa', group:'Alimentação' },
+  { id:'alim',  name:'Alimentação (geral)', tipo:'despesa', group:'Alimentação' },
+  { id:'rest',  name:'Restaurantes e Tele-entregas', tipo:'despesa', group:'Alimentação' },
+  { id:'vest',  name:'Vestuário', tipo:'despesa', group:'Vestuário/Casa' },
+  { id:'mov',   name:'Móveis/decoração/eletrodomésticos/eletrônicos', tipo:'despesa', group:'Vestuário/Casa' },
+  { id:'lav',   name:'Lavanderia/tinturaria', tipo:'despesa', group:'Serviços' },
+  { id:'farm',  name:'Farmácia', tipo:'despesa', group:'Saúde' },
+  { id:'cons',  name:'Consultas médicas/cuidados pessoais', tipo:'despesa', group:'Saúde' },
+  { id:'seg_s', name:'Seguro saúde', tipo:'despesa', group:'Seguros' },
+  { id:'seg_v', name:'Seguro vida', tipo:'despesa', group:'Seguros' },
+  { id:'seg_r', name:'Seguro residencial', tipo:'despesa', group:'Seguros' },
+  { id:'mens',  name:'Empregados - mensalistas', tipo:'despesa', group:'Empregados' },
+  { id:'diar',  name:'Empregados - diaristas', tipo:'despesa', group:'Empregados' },
+  { id:'alug',  name:'Imóvel - aluguel/prestação', tipo:'despesa', group:'Moradia' },
+  { id:'cond',  name:'Imóvel - condomínio', tipo:'despesa', group:'Moradia' },
+  { id:'manut', name:'Imóvel - manutenção', tipo:'despesa', group:'Moradia' },
+  { id:'iptu',  name:'IPTU', tipo:'despesa', group:'Moradia' },
+  { id:'agua',  name:'Água', tipo:'despesa', group:'Utilidades' },
+  { id:'ener',  name:'Energia Elétrica', tipo:'despesa', group:'Utilidades' },
+  { id:'gas',   name:'Gás', tipo:'despesa', group:'Utilidades' },
+  { id:'cel',   name:'Celular', tipo:'despesa', group:'Telecomunicações' },
+  { id:'inet',  name:'Internet', tipo:'despesa', group:'Telecomunicações' },
+  { id:'aut1',  name:'Automóvel - aluguel/prestação', tipo:'despesa', group:'Automóvel' },
+  { id:'aut2',  name:'Automóvel - seguro', tipo:'despesa', group:'Automóvel' },
+  { id:'comb',  name:'Combustível', tipo:'despesa', group:'Automóvel' },
+  { id:'aut3',  name:'Automóvel - manutenção', tipo:'despesa', group:'Automóvel' },
+  { id:'ipva',  name:'IPVA', tipo:'despesa', group:'Automóvel' },
+  { id:'mul',   name:'Multas', tipo:'despesa', group:'Automóvel' },
+  { id:'ped',   name:'Pedágios', tipo:'despesa', group:'Automóvel' },
+  { id:'est',   name:'Estacionamento/lavagem', tipo:'despesa', group:'Automóvel' },
+  { id:'transp',name:'Transporte', tipo:'despesa', group:'Automóvel' },
+  { id:'esc',   name:'Escola dos filhos', tipo:'despesa', group:'Educação' },
+  { id:'lanc',  name:'Lanche escolar dos filhos', tipo:'despesa', group:'Educação' },
+  { id:'mesada',name:'Mesada dos filhos', tipo:'despesa', group:'Educação' },
+  { id:'edu',   name:'Educação complementar', tipo:'despesa', group:'Educação' },
+  { id:'imp',   name:'Impostos', tipo:'despesa', group:'Financeiro' },
+  { id:'prev',  name:'Previdência Social', tipo:'despesa', group:'Financeiro' },
+  { id:'prevp', name:'Previdência Privada', tipo:'despesa', group:'Financeiro' },
+  { id:'tarif', name:'Tarifas financeiras', tipo:'despesa', group:'Financeiro' },
+  { id:'emp',   name:'Empréstimos', tipo:'despesa', group:'Financeiro' },
+  { id:'inv',   name:'Investimentos', tipo:'despesa', group:'Financeiro' },
+  { id:'div_pag',name:'Pagamento de dívidas', tipo:'despesa', group:'Financeiro' },
+  { id:'pen',   name:'Pensão', tipo:'despesa', group:'Financeiro' },
+  { id:'viag',  name:'Viagens/finais de semana', tipo:'despesa', group:'Lazer' },
+  { id:'assin', name:'Assinaturas', tipo:'despesa', group:'Lazer' },
+  { id:'livros',name:'Livros/discos', tipo:'despesa', group:'Lazer' },
+  { id:'espo',  name:'Esportes/clube/academia/sindicatos', tipo:'despesa', group:'Lazer' },
+  { id:'div',   name:'Diversão/lazer', tipo:'despesa', group:'Lazer' },
+  { id:'pres',  name:'Presentes', tipo:'despesa', group:'Outros' },
+  { id:'pet',   name:'Pets', tipo:'despesa', group:'Outros' },
+  { id:'out',   name:'Outros/ajustes', tipo:'despesa', group:'Outros' },
+];
+
+const ALL_CATS = [...INCOME_CATS, ...EXPENSE_CATS];
+
+const BUDGET_DATA = {
+  '2026-01':{ sal:25061.23, fg:2313.27, dec:20884.36, alg:0, orend:0, sup:1000, alug:4384.61, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:2956.64 },
+  '2026-02':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-03':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-04':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-05':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-06':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-07':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:5606.16, prev:951.61, emp:10235.49, inv:124.64, out:1838.56 },
+  '2026-08':{ sal:25061.23, fg:2313.27, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:6431.02, prev:951.61, emp:10235.49, inv:124.64, out:1249.16 },
+  '2026-09':{ sal:27875.68, fg:2498.33, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:6431.02, prev:951.61, emp:10235.49, inv:124.64, out:1249.16 },
+  '2026-10':{ sal:27875.68, fg:2498.33, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:6431.02, prev:951.61, emp:10235.49, inv:124.64, out:1249.16 },
+  '2026-11':{ sal:27875.68, fg:2498.33, dec:0, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:6431.02, prev:951.61, emp:10235.49, inv:124.64, out:1249.16 },
+  '2026-12':{ sal:27875.68, fg:2498.33, dec:12530.6, alg:0, orend:0, sup:1000, alug:564.07, ener:200, cel:30, inet:89.9, imp:12862.04, prev:1903.22, emp:10235.49, inv:124.64, out:1249.16 },
+};
+
+const INITIAL_CARDS = [
+  { id:'c1', nome:'Mastercard CEF',  closingDay:21, dueDay:5, color:'#3b82f6', limit:50000 },
+  { id:'c2', nome:'Banco Inter',     closingDay:21, dueDay:5, color:'#f97316', limit:25000 },
+];
+
+const BADGE_DEFS = [
+  { id:'no_estouro', name:'Sem Estouro',      icon:'🏆', desc:'Nenhuma categoria >100% no mês' },
+  { id:'cartao_dia', name:'Cartão em Dia',    icon:'💳', desc:'Pagou fatura em dia' },
+  { id:'ninja',      name:'Categ. Ninja',     icon:'🥷', desc:'20 transações com categoria' },
+  { id:'azul',       name:'Mês no Azul',      icon:'💙', desc:'Receitas > Despesas' },
+  { id:'streak7',    name:'Streak 7 dias',    icon:'🔥', desc:'7 dias consecutivos' },
+  { id:'meta_ok',    name:'Meta Atingida',    icon:'🎯', desc:'Economizou o valor da meta' },
+];
+
+const XP_LEVELS = [0,100,250,500,900,1500,2500,4000,6000,10000];
+function getLevel(xp){ for(let i=XP_LEVELS.length-1;i>=0;i--) if(xp>=XP_LEVELS[i]) return i+1; return 1; }
+function xpToNext(xp){ const l=getLevel(xp); if(l>=XP_LEVELS.length) return {current:xp,needed:xp,pct:100}; const b=XP_LEVELS[l-1],n=XP_LEVELS[l]; return {current:xp-b,needed:n-b,pct:Math.round(((xp-b)/(n-b))*100)}; }
+
+/* ══════════════════════════════════════════════════════════
+   STORAGE
+══════════════════════════════════════════════════════════ */
+function loadState(){ try{ const s=localStorage.getItem('cf_v3'); if(s) return JSON.parse(s); }catch(e){} return null; }
+function saveState(s){ try{ localStorage.setItem('cf_v3',JSON.stringify(s)); }catch(e){} }
+
+function buildInitialState(){
+  const budgets={};
+  Object.entries(BUDGET_DATA).forEach(([mes,vals])=>{ Object.entries(vals).forEach(([k,v])=>{ budgets[`${mes}_${k}`]=v; }); });
+  return {
+    transactions:[], budgets, cards:INITIAL_CARDS, invoices:[],
+    goals:[],
+    monthBalances:{},
+    gamification:{ xp:0, level:1, streak:0, lastActivity:null, badges:[], missions:[
+      { id:'m1', name:'Lançar 5 transações',        target:5,  current:0, xpReward:25, done:false },
+      { id:'m2', name:'Revisar uma fatura',          target:1,  current:0, xpReward:30, done:false },
+      { id:'m3', name:'Orçamento no Azul',           target:1,  current:0, xpReward:20, done:false },
+      { id:'m4', name:'Lançar 10 transações na semana', target:10, current:0, xpReward:50, done:false },
+    ]},
+    currentMonth:'2026-03',
+  };
+}
+
+/* ══════════════════════════════════════════════════════════
+   CONTEXT + REDUCER
+══════════════════════════════════════════════════════════ */
+const AppCtx = createContext(null);
+function useApp(){ return useContext(AppCtx); }
+
+function addXP(g,amt){ const xp=g.xp+amt; return {...g,xp,level:getLevel(xp)}; }
+function updStreak(g){ const t=today(); if(g.lastActivity===t) return g; const yd=new Date(); yd.setDate(yd.getDate()-1); const ys=yd.toISOString().slice(0,10); return {...g,streak:g.lastActivity===ys?g.streak+1:1,lastActivity:t}; }
+function checkMission(g,mid,inc){ return {...g,missions:g.missions.map(m=>{ if(m.id!==mid||m.done) return m; const nc=m.current+inc; return nc>=m.target?{...m,current:nc,done:true}:{...m,current:nc}; })}; }
+
+function getDueDate(card,invoiceMonth){ const [y,mo]=invoiceMonth.split('-').map(Number); const d=new Date(y,mo,card.dueDay); return d.toISOString().slice(0,10); }
+function getInvoiceRef(cardId,dateStr,cards,rule){ const card=cards.find(c=>c.id===cardId); if(!card) return null; const d=new Date(dateStr+'T12:00:00'); const day=d.getDate(); const m=d.getMonth(); const y=d.getFullYear(); let im; if(day<card.closingDay) im=`${y}-${String(m+1).padStart(2,'0')}`; else if(day>card.closingDay){ const n=new Date(y,m+1,1); im=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; } else { if(rule==='current') im=`${y}-${String(m+1).padStart(2,'0')}`; else { const n=new Date(y,m+1,1); im=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; } } return im; }
+function isNearClosing(dateStr,card){ const day=new Date(dateStr+'T12:00:00').getDate(); return day>=card.closingDay-2&&day<=card.closingDay; }
+
+function reducer(state,action){
+  switch(action.type){
+    case 'SET_MONTH': return {...state,currentMonth:action.month};
+    case 'ADD_TRANSACTION':{
+      const tx={...action.tx,id:Date.now().toString()+Math.random().toString(36).slice(2)};
+      let invs=[...state.invoices];
+      if(tx.paymentMethod==='credito'&&tx.cardId){
+        const key=`${tx.cardId}_${tx.invoiceMonth}`;
+        const idx=invs.findIndex(i=>i.id===key);
+        if(idx<0){ const card=state.cards.find(c=>c.id===tx.cardId); invs.push({id:key,cardId:tx.cardId,invoiceMonth:tx.invoiceMonth,status:'open',total:tx.amount,dueDate:getDueDate(card,tx.invoiceMonth),transactions:[tx.id]}); }
+        else invs[idx]={...invs[idx],total:invs[idx].total+tx.amount,transactions:[...invs[idx].transactions,tx.id]};
+      }
+      let g=addXP(state.gamification,5); g=updStreak(g); g=checkMission(g,'m1',1); g=checkMission(g,'m4',1);
+      return {...state,transactions:[...state.transactions,tx],invoices:invs,gamification:g};
+    }
+    case 'EDIT_TRANSACTION':{
+      const oldTx=state.transactions.find(t=>t.id===action.tx.id);
+      let invs=[...state.invoices];
+      // Remove old from invoice
+      if(oldTx&&oldTx.paymentMethod==='credito'&&oldTx.cardId){
+        const key=`${oldTx.cardId}_${oldTx.invoiceMonth}`;
+        const idx=invs.findIndex(i=>i.id===key);
+        if(idx>=0){ const nt=invs[idx].total-oldTx.amount; if(nt<=0) invs.splice(idx,1); else invs[idx]={...invs[idx],total:nt,transactions:invs[idx].transactions.filter(t=>t!==oldTx.id)}; }
+      }
+      // Add new to invoice
+      const nt={...action.tx};
+      if(nt.paymentMethod==='credito'&&nt.cardId){
+        const key=`${nt.cardId}_${nt.invoiceMonth}`;
+        const idx=invs.findIndex(i=>i.id===key);
+        if(idx<0){ const card=state.cards.find(c=>c.id===nt.cardId); invs.push({id:key,cardId:nt.cardId,invoiceMonth:nt.invoiceMonth,status:'open',total:nt.amount,dueDate:getDueDate(card,nt.invoiceMonth),transactions:[nt.id]}); }
+        else invs[idx]={...invs[idx],total:invs[idx].total+nt.amount,transactions:[...invs[idx].transactions,nt.id]};
+      }
+      return {...state,transactions:state.transactions.map(t=>t.id===nt.id?nt:t),invoices:invs};
+    }
+    case 'DELETE_TRANSACTION':{
+      const tx=state.transactions.find(t=>t.id===action.id);
+      let invs=[...state.invoices];
+      if(tx&&tx.paymentMethod==='credito'&&tx.cardId){
+        const key=`${tx.cardId}_${tx.invoiceMonth}`;
+        const idx=invs.findIndex(i=>i.id===key);
+        if(idx>=0){ const nt=invs[idx].total-tx.amount; if(nt<=0) invs.splice(idx,1); else invs[idx]={...invs[idx],total:nt,transactions:invs[idx].transactions.filter(t=>t!==action.id)}; }
+      }
+      return {...state,transactions:state.transactions.filter(t=>t.id!==action.id),invoices:invs};
+    }
+    case 'UPDATE_BUDGET': return {...state,budgets:{...state.budgets,[`${action.mes}_${action.catId}`]:action.value}};
+    case 'PAY_INVOICE':{
+      let g=addXP(state.gamification,20); g=checkMission(g,'m2',1);
+      if(!g.badges.includes('cartao_dia')) g={...g,badges:[...g.badges,'cartao_dia']};
+      return {...state,invoices:state.invoices.map(i=>i.id===action.id?{...i,status:'paid'}:i),gamification:g};
+    }
+    case 'CLOSE_INVOICE': return {...state,invoices:state.invoices.map(i=>i.id===action.id?{...i,status:'closed'}:i)};
+    case 'ADD_CARD': return {...state,cards:[...state.cards,{...action.card,id:'c'+Date.now()}]};
+    case 'EDIT_CARD': return {...state,cards:state.cards.map(c=>c.id===action.card.id?action.card:c)};
+    case 'DELETE_CARD': return {...state,cards:state.cards.filter(c=>c.id!==action.id),invoices:state.invoices.filter(i=>i.cardId!==action.id)};
+    case 'MES_NO_AZUL':{
+      let g=addXP(state.gamification,50); g=checkMission(g,'m3',1);
+      if(!g.badges.includes('azul')) g={...g,badges:[...g.badges,'azul']};
+      return {...state,gamification:g};
+    }
+    case 'AWARD_BADGE':{
+      if(state.gamification.badges.includes(action.id)) return state;
+      return {...state,gamification:{...state.gamification,badges:[...state.gamification.badges,action.id]}};
+    }
+    case 'SET_GOALS': return {...state,goals:action.goals};
+    case 'IMPORT_BUDGETS': return {...state,budgets:{...state.budgets,...action.budgets}};
+    case 'SET_MONTH_BALANCE': return {...state,monthBalances:{...state.monthBalances,[action.month]:action.value}};
+    case 'COPY_BUDGET':{
+      const nb={...state.budgets};
+      ALL_CATS.forEach(c=>{ const v=state.budgets[`${action.src}_${c.id}`]; if(v!=null) nb[`${action.dst}_${c.id}`]=v; });
+      return {...state,budgets:nb};
+    }
+    case 'ADD_INSTALLMENTS':{
+      let invs=[...state.invoices];
+      const newTxs=action.installments.map((tx,i)=>{
+        const ft={...tx,id:Date.now().toString()+i+Math.random().toString(36).slice(2)};
+        if(ft.paymentMethod==='credito'&&ft.cardId){
+          const key=`${ft.cardId}_${ft.invoiceMonth}`;
+          const idx=invs.findIndex(v=>v.id===key);
+          if(idx<0){ const card=state.cards.find(c=>c.id===ft.cardId); invs.push({id:key,cardId:ft.cardId,invoiceMonth:ft.invoiceMonth,status:'open',total:ft.amount,dueDate:getDueDate(card,ft.invoiceMonth),transactions:[ft.id]}); }
+          else invs[idx]={...invs[idx],total:invs[idx].total+ft.amount,transactions:[...invs[idx].transactions,ft.id]};
+        }
+        return ft;
+      });
+      let g=addXP(state.gamification,5*newTxs.length); g=updStreak(g); g=checkMission(g,'m1',newTxs.length); g=checkMission(g,'m4',newTxs.length);
+      return {...state,transactions:[...state.transactions,...newTxs],invoices:invs,gamification:g};
+    }
+    default: return state;
+  }
+}
+
+function AppProvider({children}){
+  const [state,setState]=useState(()=>loadState()||buildInitialState());
+  useEffect(()=>saveState(state),[state]);
+  const dispatch=useCallback(action=>setState(prev=>reducer(prev,action)),[]);
+  return <AppCtx.Provider value={{state,dispatch}}>{children}</AppCtx.Provider>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════ */
+const fmt=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v||0);
+const fmtDate=d=>{ if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; };
+const today=()=>new Date().toISOString().slice(0,10);
+
+function getEffectiveSaldoInicial(monthBalances,transactions,month){
+  if(!month) return 0;
+  const [y,m]=month.split('-').map(Number);
+  if(y<2020) return 0;
+  if(monthBalances[month]!=null) return monthBalances[month];
+  const prevDate=new Date(y,m-2,1);
+  const prevMonth=`${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
+  const prevSaldo=getEffectiveSaldoInicial(monthBalances,transactions,prevMonth);
+  const prevTxs=transactions.filter(t=>t.date&&t.date.startsWith(prevMonth));
+  const prevRec=prevTxs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+  const prevDesp=prevTxs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+  return prevSaldo+prevRec-prevDesp;
+}
+
+function addInvoiceMonths(startMonth,n){
+  const [y,m]=startMonth.split('-').map(Number);
+  return Array.from({length:n},(_,i)=>{ const d=new Date(y,m-1+i,1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });
+}
+
+/* ══════════════════════════════════════════════════════════
+   CURRENCY INPUT (vírgula como separador decimal)
+══════════════════════════════════════════════════════════ */
+function CurrencyInput({value, onChange, placeholder='0,00', name, style:st, ...props}){
+  const [disp,setDisp]=useState(()=> value!=null&&value!==''? String(value).replace('.',',') : '');
+  useEffect(()=>{
+    if(value!=null&&value!=='') setDisp(String(value).replace('.',','));
+    else if(value===''||value==null) setDisp('');
+  },[value]);
+  function handle(e){
+    let v=e.target.value.replace(/[^0-9,]/g,'');
+    const parts=v.split(',');
+    if(parts.length>2) v=parts[0]+','+parts.slice(1).join('');
+    if(parts.length===2&&parts[1].length>2) v=parts[0]+','+parts[1].slice(0,2);
+    setDisp(v);
+    const f=parseFloat(v.replace(',','.'));
+    onChange(isNaN(f)?'':f);
+  }
+  function handleBlur(){
+    if(disp){
+      const f=parseFloat(disp.replace(',','.'));
+      if(!isNaN(f)) setDisp(f.toFixed(2).replace('.',','));
+    }
+  }
+  return <input type="text" value={disp} onChange={handle} onBlur={handleBlur} placeholder={placeholder} inputMode="decimal" style={st} {...props}/>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ICONS
+══════════════════════════════════════════════════════════ */
+const IC={
+  Dashboard:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+  Plus:()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  Trash:()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>,
+  Edit:()=><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  Alert:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  Card:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
+  Trophy:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="14.5 17 12 20 9.5 17"/><path d="M5 4H4a2 2 0 00-2 2v5a5 5 0 005 5h10a5 5 0 005-5V6a2 2 0 00-2-2h-1"/><rect x="5" y="4" width="14" height="11" rx="2"/></svg>,
+  Calendar:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+  List:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>,
+  Target:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+  Upload:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>,
+  Download:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/></svg>,
+  Sun:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+  Moon:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>,
+  Check:()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+  Close:()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  TrendUp:()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+  TrendDown:()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>,
+  Bell:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
+  Menu:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+  Settings:()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+};
+
+/* ══════════════════════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════════════════════ */
+function DonutChart({data,labels,colors,title,subtitle}){
+  const ref=useRef(null); const ch=useRef(null);
+  const isDark=document.documentElement.classList.contains('dark');
+  useEffect(()=>{
+    if(!ref.current) return;
+    if(ch.current) ch.current.destroy();
+    ch.current=new Chart(ref.current,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:isDark?'#0f172a':'#ffffff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:isDark?'#94a3b8':'#475569',font:{size:11},padding:12}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)}`}}},cutout:'65%'}});
+    return ()=>{ if(ch.current) ch.current.destroy(); };
+  },[JSON.stringify(data),JSON.stringify(labels)]);
+  return <div className="relative" style={{height:220}}><canvas ref={ref}/>{title&&<div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none" style={{marginBottom:40}}><div className="text-lg font-bold">{title}</div>{subtitle&&<div className="text-xs" style={{color:'var(--text-muted)'}}>{subtitle}</div>}</div>}</div>;
+}
+
+function BarChart({labels,datasets,stacked}){
+  const ref=useRef(null); const ch=useRef(null);
+  const isDark=document.documentElement.classList.contains('dark');
+  useEffect(()=>{
+    if(!ref.current) return;
+    if(ch.current) ch.current.destroy();
+    ch.current=new Chart(ref.current,{type:'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:isDark?'#94a3b8':'#475569',font:{size:11}}}},scales:{x:{stacked:!!stacked,ticks:{color:isDark?'#64748b':'#64748b'},grid:{color:isDark?'#1e293b':'#e2e8f0'}},y:{stacked:!!stacked,ticks:{color:isDark?'#64748b':'#64748b',callback:v=>fmt(v)},grid:{color:isDark?'#1e293b':'#e2e8f0'}}}}});
+    return ()=>{ if(ch.current) ch.current.destroy(); };
+  },[JSON.stringify({labels,datasets})]);
+  return <div style={{height:260}}><canvas ref={ref}/></div>;
+}
+
+function LineChart({labels,datasets}){
+  const ref=useRef(null); const ch=useRef(null);
+  const isDark=document.documentElement.classList.contains('dark');
+  useEffect(()=>{
+    if(!ref.current) return;
+    if(ch.current) ch.current.destroy();
+    ch.current=new Chart(ref.current,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:isDark?'#94a3b8':'#475569',font:{size:11}}}},scales:{x:{ticks:{color:isDark?'#64748b':'#64748b'},grid:{color:isDark?'#1e293b':'#e2e8f0'}},y:{ticks:{color:isDark?'#64748b':'#64748b',callback:v=>fmt(v)},grid:{color:isDark?'#1e293b':'#e2e8f0'}}}}});
+    return ()=>{ if(ch.current) ch.current.destroy(); };
+  },[JSON.stringify({labels,datasets})]);
+  return <div style={{height:260}}><canvas ref={ref}/></div>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   STAT CARD
+══════════════════════════════════════════════════════════ */
+function StatCard({label,value,orcado,color,icon,big}){
+  const pct=orcado?Math.round((value/orcado)*100):null;
+  return <div className="card"><div className="flex items-center justify-between mb-2"><div className="text-sm" style={{color:'var(--text-muted)'}}>{label}</div>{icon&&<div style={{color}}>{icon}</div>}</div><div className={`font-bold ${big?'text-3xl':'text-2xl'}`} style={{color}}>{fmt(value)}</div>{orcado!=null&&<div className="text-xs mt-1" style={{color:'var(--text-subtle)'}}>Orçado: {fmt(orcado)}{pct!=null?` (${pct}%)`:''}</div>}</div>;
+}
+
+function StatusBadge({status}){
+  const map={open:['Aberta','#1e3a5f','#93c5fd'],closed:['Fechada','#422006','#fdba74'],paid:['Paga','#052e16','#86efac']};
+  const [label,bg,color]=map[status]||['—','#1e293b','#94a3b8'];
+  return <span className="badge-chip" style={{background:bg,color}}>{label}</span>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   TRANSACTION FORM (novo + editar)
+══════════════════════════════════════════════════════════ */
+function TransactionForm({onClose,editTx}){
+  const {state,dispatch}=useApp();
+  const isEdit=!!editTx;
+  const [form,setForm]=useState(editTx?{...editTx,amount:editTx.amount}:{
+    type:'despesa',date:today(),amount:'',categoryId:'',paymentMethod:'debito',
+    cardId:state.cards[0]?.id||'',notes:'',closingDayChoice:'next'
+  });
+  const [parcelas,setParcelas]=useState(1);
+  const [invoiceAlert,setInvoiceAlert]=useState(null);
+  const [closingModal,setClosingModal]=useState(false);
+
+  function set(k,v){ setForm(f=>{const nf={...f,[k]:v}; if(['paymentMethod','cardId','date'].includes(k)) chkAlert(nf); return nf;}); }
+  function chkAlert(f){ if(f.paymentMethod!=='credito'||!f.cardId||!f.date){setInvoiceAlert(null);return;} const card=state.cards.find(c=>c.id===f.cardId); if(!card) return; if(isNearClosing(f.date,card)) setInvoiceAlert({card,day:new Date(f.date+'T12:00:00').getDate()}); else setInvoiceAlert(null); }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    if(parcelas>1){ submitParcelas(); return; }
+    const card=form.paymentMethod==='credito'?state.cards.find(c=>c.id===form.cardId):null;
+    const day=form.date?new Date(form.date+'T12:00:00').getDate():0;
+    if(card&&day===card.closingDay){ setClosingModal(true); return; }
+    submit(form.closingDayChoice);
+  }
+
+  function submit(rule){
+    const amount=parseFloat(String(form.amount).replace(',','.'));
+    if(!amount||!form.date||!form.categoryId) return;
+    let invoiceMonth=null;
+    if(form.paymentMethod==='credito'&&form.cardId) invoiceMonth=getInvoiceRef(form.cardId,form.date,state.cards,rule);
+    const tx={...form,amount,invoiceMonth,id:editTx?.id};
+    dispatch({type:isEdit?'EDIT_TRANSACTION':'ADD_TRANSACTION',tx});
+    onClose();
+  }
+
+  function submitParcelas(){
+    const totalAmount=parseFloat(String(form.amount).replace(',','.'));
+    if(!totalAmount||!form.date||!form.categoryId) return;
+    const parcelValue=Math.round((totalAmount/parcelas)*100)/100;
+    const firstInvoiceMonth=getInvoiceRef(form.cardId,form.date,state.cards,'next');
+    if(!firstInvoiceMonth) return;
+    const months=addInvoiceMonths(firstInvoiceMonth,parcelas);
+    const installments=months.map((im,i)=>({
+      ...form,
+      amount:i===parcelas-1?Math.round((totalAmount-(parcelValue*(parcelas-1)))*100)/100:parcelValue,
+      invoiceMonth:im,
+      notes:`${form.notes||''}${form.notes?' ':''}(${i+1}/${parcelas})`.trim(),
+    }));
+    dispatch({type:'ADD_INSTALLMENTS',installments});
+    onClose();
+  }
+
+  const cats=form.type==='receita'?INCOME_CATS:EXPENSE_CATS;
+  return (
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold">{isEdit?'Editar Lançamento':'Novo Lançamento'}</h2>
+          <button onClick={onClose} className="btn btn-secondary p-2"><IC.Close/></button>
+        </div>
+        {invoiceAlert&&<div className="alert-banner mb-4"><IC.Alert/><div><div className="font-semibold" style={{color:'#fb923c'}}>Próximo ao fechamento!</div><div className="text-sm" style={{color:'var(--text-muted)'}}>Dia {invoiceAlert.day} — fatura fecha no dia {invoiceAlert.card.closingDay}.</div></div></div>}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex gap-2">
+            {['receita','despesa'].map(t=>(
+              <button key={t} type="button" onClick={()=>setForm(f=>({...f,type:t,categoryId:''}))}
+                className={`flex-1 btn ${form.type===t?(t==='receita'?'btn-primary':'btn-danger'):'btn-secondary'}`}>
+                {t==='receita'?'+ Receita':'− Despesa'}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label>Data</label><input type="date" value={form.date} onChange={e=>set('date',e.target.value)} required/></div>
+            <div><label>Valor (R$)</label><CurrencyInput value={form.amount} onChange={v=>setForm(f=>({...f,amount:v}))} required/></div>
+          </div>
+          <div><label>Categoria</label>
+            <select value={form.categoryId} onChange={e=>setForm(f=>({...f,categoryId:e.target.value}))} required>
+              <option value="">Selecione...</option>
+              {cats.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div><label>Forma de Pagamento</label>
+            <select value={form.paymentMethod} onChange={e=>set('paymentMethod',e.target.value)}>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="pix">PIX</option>
+              <option value="debito">Débito</option>
+              <option value="credito">Crédito</option>
+            </select>
+          </div>
+          {form.paymentMethod==='credito'&&<div><label>Cartão</label>
+            <select value={form.cardId} onChange={e=>set('cardId',e.target.value)}>
+              {state.cards.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}
+            </select>
+          </div>}
+          {form.paymentMethod==='credito'&&!isEdit&&<div><label>Parcelas</label>
+            <select value={parcelas} onChange={e=>setParcelas(parseInt(e.target.value))}>
+              {Array.from({length:24},(_,i)=><option key={i+1} value={i+1}>{i+1}x{i>0?` de ${fmt(parseFloat(String(form.amount).replace(',','.'))/( i+1) || 0)} = ${fmt(parseFloat(String(form.amount).replace(',','.')) || 0)}`:'  (à vista)'}</option>)}
+            </select>
+            {parcelas>1&&form.amount&&<div className="text-xs mt-1" style={{color:'var(--text-muted)'}}>{parcelas}x de {fmt(parseFloat(String(form.amount).replace(',','.'))/parcelas)} = {fmt(parseFloat(String(form.amount).replace(',','.')))}</div>}
+          </div>}
+          <div><label>Descrição (opcional)</label><input type="text" value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))} placeholder="Ex: Mercado, salário..."/></div>
+          <button type="submit" className="btn btn-primary w-full">{isEdit?'Salvar Alterações':parcelas>1?`Lançar ${parcelas} parcelas`:'Salvar Lançamento'}</button>
+        </form>
+        {closingModal&&<div className="modal-overlay"><div className="modal animate-in" style={{maxWidth:380}}><div className="text-center mb-4"><div className="text-3xl mb-2">💳</div><h3 className="text-lg font-bold">Dia do Fechamento!</h3><p className="text-sm mt-2" style={{color:'var(--text-muted)'}}>Em qual fatura deseja lançar?</p></div><div className="flex flex-col gap-2"><button className="btn btn-secondary text-left" onClick={()=>{setClosingModal(false);submit('current');}}><strong>Fatura Atual</strong> — fecha hoje</button><button className="btn btn-secondary text-left" onClick={()=>{setClosingModal(false);submit('next');}}><strong>Próxima Fatura</strong> — mês seguinte</button><button className="btn btn-danger" onClick={()=>setClosingModal(false)}>Cancelar</button></div></div></div>}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════════════ */
+function Dashboard({onNewTx}){
+  const {state,dispatch}=useApp();
+  const {currentMonth,transactions,budgets,monthBalances}=state;
+  const [mi,monthy]=currentMonth.split('-');
+  const monthTxs=transactions.filter(t=>t.date&&t.date.startsWith(currentMonth));
+  const totalRec=monthTxs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+  const totalDesp=monthTxs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+  const saldo=totalRec-totalDesp;
+  const saldoAnterior=getEffectiveSaldoInicial(monthBalances,transactions,currentMonth);
+  const saldoFinal=saldoAnterior+saldo;
+  const orcRec=INCOME_CATS.reduce((s,c)=>s+(budgets[`${currentMonth}_${c.id}`]||0),0);
+  const orcDesp=EXPENSE_CATS.reduce((s,c)=>s+(budgets[`${currentMonth}_${c.id}`]||0),0);
+  const isMesAzul=totalRec>totalDesp&&totalDesp>0;
+
+  // Despesas por grupo
+  const gMap={};
+  monthTxs.filter(t=>t.type==='despesa').forEach(t=>{ const cat=ALL_CATS.find(c=>c.id===t.categoryId); const g=cat?.group||'Outros'; gMap[g]=(gMap[g]||0)+t.amount; });
+  const gEntries=Object.entries(gMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const COLORS=['#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+
+  // Notificações de fatura
+  const today_=today();
+  const dueAlerts=state.invoices.filter(i=>{
+    if(i.status==='paid') return false;
+    const days=(new Date(i.dueDate)-new Date(today_))/(1000*60*60*24);
+    return days<=5;
+  });
+
+  useEffect(()=>{ if(isMesAzul) dispatch({type:'MES_NO_AZUL'}); },[isMesAzul]);
+
+  return (
+    <div className="animate-in space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Dashboard — {MONTH_NAMES[parseInt(monthy)-1]} {mi}</h1>
+        <button className="btn btn-primary flex items-center gap-2" onClick={onNewTx}><IC.Plus/> Novo Lançamento</button>
+      </div>
+
+      {dueAlerts.length>0&&<div className="alert-banner"><IC.Bell/><div><div className="font-semibold" style={{color:'#fb923c'}}>{dueAlerts.length} fatura(s) vencendo em breve!</div><div className="text-sm" style={{color:'var(--text-muted)'}}>{dueAlerts.map(i=>`${i.invoiceMonth}: vence ${fmtDate(i.dueDate)}`).join(' · ')}</div></div></div>}
+
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))'}}>
+        <StatCard label="Receitas" value={totalRec} orcado={orcRec} color="#22c55e" icon={<IC.TrendUp/>}/>
+        <StatCard label="Despesas" value={totalDesp} orcado={orcDesp} color="#ef4444" icon={<IC.TrendDown/>}/>
+        <StatCard label="Saldo do Mês" value={saldo} color={saldo>=0?'#22c55e':'#ef4444'} big/>
+        <StatCard label="Saldo Anterior" value={saldoAnterior} color="#3b82f6"/>
+        <StatCard label="Saldo Final" value={saldoFinal} color={saldoFinal>=0?'#22c55e':'#ef4444'} big/>
+        <div className="card">
+          <div className="text-sm mb-2" style={{color:'var(--text-muted)'}}>Mês no Azul</div>
+          <div className={`text-2xl font-bold mb-3 ${isMesAzul?'text-green-400':'text-slate-400'}`}>{isMesAzul?'💙 Sim!':'😅 Não ainda'}</div>
+          <div className="progress-bar"><div className="progress-fill" style={{width:`${Math.min(100,orcDesp>0?Math.round((totalDesp/orcDesp)*100):0)}%`,background:isMesAzul?'#22c55e':'#f59e0b'}}/></div>
+          <div className="text-xs mt-1" style={{color:'var(--text-subtle)'}}>{fmt(totalDesp)} / {fmt(orcDesp)}</div>
+        </div>
+      </div>
+
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
+        <div className="card"><h3 className="font-semibold mb-3">Despesas por Categoria</h3>
+          {gEntries.length>0?<DonutChart data={gEntries.map(e=>e[1])} labels={gEntries.map(e=>e[0])} colors={COLORS} title={fmt(totalDesp)} subtitle="total gasto"/>:<div className="text-center py-12" style={{color:'var(--text-subtle)'}}>Sem lançamentos neste mês</div>}
+        </div>
+        <div className="card"><h3 className="font-semibold mb-3">Receita vs Despesa</h3>
+          <BarChart labels={['Orçado','Realizado']} datasets={[{label:'Receita',data:[orcRec,totalRec],backgroundColor:'#22c55e'},{label:'Despesa',data:[orcDesp,totalDesp],backgroundColor:'#ef4444'}]}/>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 className="font-semibold mb-3">Últimas Transações do Mês</h3>
+        {monthTxs.length===0
+          ?<div className="text-center py-8" style={{color:'var(--text-subtle)'}}>Nenhum lançamento. <button className="text-green-400 ml-1" onClick={onNewTx}>Adicionar →</button></div>
+          :<div className="overflow-x-auto"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Forma</th><th style={{textAlign:'right'}}>Valor</th></tr></thead>
+            <tbody>{[...monthTxs].reverse().slice(0,8).map(t=>{ const cat=ALL_CATS.find(c=>c.id===t.categoryId); return <tr key={t.id}><td style={{color:'var(--text-muted)'}}>{fmtDate(t.date)}</td><td>{cat?.name||'—'}</td><td style={{color:'var(--text-muted)'}}>{t.notes||'—'}</td><td><span className="badge-chip" style={{background:'#1e3a5f',color:'#93c5fd'}}>{t.paymentMethod}</span></td><td style={{textAlign:'right'}} className={t.type==='receita'?'text-green-400':'text-red-400'}>{t.type==='receita'?'+':'-'}{fmt(t.amount)}</td></tr>; })}</tbody>
+          </table></div>
+        }
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   TRANSACTIONS
+══════════════════════════════════════════════════════════ */
+function Transactions({onNewTx}){
+  const {state,dispatch}=useApp();
+  const [filter,setFilter]=useState({type:'',method:'',search:'',month:''});
+  const [editTx,setEditTx]=useState(null);
+
+  let txs=[...state.transactions].reverse();
+  if(filter.type)   txs=txs.filter(t=>t.type===filter.type);
+  if(filter.method) txs=txs.filter(t=>t.paymentMethod===filter.method);
+  if(filter.month)  txs=txs.filter(t=>t.date&&t.date.startsWith(filter.month));
+  if(filter.search) txs=txs.filter(t=>(t.notes||'').toLowerCase().includes(filter.search.toLowerCase()));
+
+  const totRec=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+  const totDesp=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+
+  function del(id){ if(window.confirm('Remover este lançamento?')) dispatch({type:'DELETE_TRANSACTION',id}); }
+
+  return (
+    <div className="animate-in space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Lançamentos</h1>
+        <button className="btn btn-primary flex items-center gap-2" onClick={onNewTx}><IC.Plus/> Novo</button>
+      </div>
+      <div className="card flex flex-wrap gap-3 items-center">
+        <input style={{maxWidth:180}} placeholder="Buscar descrição..." value={filter.search} onChange={e=>setFilter(f=>({...f,search:e.target.value}))}/>
+        <select style={{maxWidth:130}} value={filter.type} onChange={e=>setFilter(f=>({...f,type:e.target.value}))}><option value="">Todos os tipos</option><option value="receita">Receita</option><option value="despesa">Despesa</option></select>
+        <select style={{maxWidth:140}} value={filter.method} onChange={e=>setFilter(f=>({...f,method:e.target.value}))}><option value="">Todas as formas</option><option value="dinheiro">Dinheiro</option><option value="pix">PIX</option><option value="debito">Débito</option><option value="credito">Crédito</option></select>
+        <input type="month" style={{maxWidth:150}} value={filter.month} onChange={e=>setFilter(f=>({...f,month:e.target.value}))}/>
+        <div className="flex gap-4 ml-auto text-sm"><span className="text-green-400">+{fmt(totRec)}</span><span className="text-red-400">-{fmt(totDesp)}</span><span className={totRec-totDesp>=0?'text-green-400':'text-red-400'}>{fmt(totRec-totDesp)}</span></div>
+      </div>
+      <div className="card p-0 overflow-hidden">
+        {txs.length===0?<div className="text-center py-12" style={{color:'var(--text-subtle)'}}>Nenhum lançamento encontrado.</div>
+          :<div className="overflow-x-auto"><table>
+            <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Pagamento</th><th style={{textAlign:'right'}}>Valor</th><th></th></tr></thead>
+            <tbody>{txs.map(t=>{ const cat=ALL_CATS.find(c=>c.id===t.categoryId); const card=t.cardId?state.cards.find(c=>c.id===t.cardId):null;
+              return <tr key={t.id}>
+                <td style={{color:'var(--text-muted)',whiteSpace:'nowrap'}}>{fmtDate(t.date)}</td>
+                <td><span className="badge-chip" style={{background:t.type==='receita'?'#052e16':'#450a0a',color:t.type==='receita'?'#86efac':'#fca5a5'}}>{t.type}</span></td>
+                <td className="text-sm">{cat?.name||'—'}</td>
+                <td className="text-sm" style={{color:'var(--text-muted)'}}>{t.notes||'—'}</td>
+                <td className="text-sm" style={{color:'var(--text-muted)'}}>{t.paymentMethod}{card&&<span className="text-blue-400 ml-1">({card.nome})</span>}</td>
+                <td style={{textAlign:'right'}} className={t.type==='receita'?'text-green-400':'text-red-400'}>{t.type==='receita'?'+':'-'}{fmt(t.amount)}</td>
+                <td><div className="flex gap-1">
+                  <button className="btn btn-secondary p-1" onClick={()=>setEditTx(t)}><IC.Edit/></button>
+                  <button className="btn btn-danger p-1" onClick={()=>del(t.id)}><IC.Trash/></button>
+                </div></td>
+              </tr>;
+            })}</tbody>
+          </table></div>
+        }
+      </div>
+      {editTx&&<TransactionForm editTx={editTx} onClose={()=>setEditTx(null)}/>}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUDGET
+══════════════════════════════════════════════════════════ */
+function Budget(){
+  const {state,dispatch}=useApp();
+  const {currentMonth,transactions,budgets}=state;
+  const [editing,setEditing]=useState(null);
+  const [editVal,setEditVal]=useState('');
+  const [importModal,setImportModal]=useState(false);
+  const [copyModal,setCopyModal]=useState(false);
+
+  const monthTxs=transactions.filter(t=>t.date&&t.date.startsWith(currentMonth));
+  function getReal(catId){ return monthTxs.filter(t=>t.categoryId===catId).reduce((s,t)=>s+t.amount,0); }
+  function startEdit(catId,cur){ setEditing(catId); setEditVal(String(cur).replace('.',',')); }
+  function saveEdit(catId){ const v=parseFloat(String(editVal).replace(',','.')); if(!isNaN(v)) dispatch({type:'UPDATE_BUDGET',mes:currentMonth,catId,value:v}); setEditing(null); }
+
+  const totOrcRec=INCOME_CATS.reduce((s,c)=>s+(budgets[`${currentMonth}_${c.id}`]||0),0);
+  const totRealRec=INCOME_CATS.reduce((s,c)=>s+getReal(c.id),0);
+  const totOrcDesp=EXPENSE_CATS.reduce((s,c)=>s+(budgets[`${currentMonth}_${c.id}`]||0),0);
+  const totRealDesp=EXPENSE_CATS.reduce((s,c)=>s+getReal(c.id),0);
+
+  function BRow({cat}){
+    const orc=budgets[`${currentMonth}_${cat.id}`]||0;
+    const real=getReal(cat.id);
+    const pct=orc>0?Math.round((real/orc)*100):(real>0?100:0);
+    const bc=pct<80?'#22c55e':pct<=100?'#f59e0b':'#ef4444';
+    return (
+      <div className="px-3 py-2" style={{borderBottom:'1px solid var(--border)'}}>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-sm flex-1" style={{minWidth:0}}>{cat.name}</span>
+          <div className="flex items-center gap-1 shrink-0">
+            {editing===cat.id
+              ?<div className="flex gap-1"><CurrencyInput style={{width:90,padding:'3px 6px'}} value={editVal} onChange={v=>setEditVal(String(v).replace('.',','))} onKeyDown={e=>{if(e.key==='Enter')saveEdit(cat.id);if(e.key==='Escape')setEditing(null);}} autoFocus/><button className="btn btn-primary p-1" onClick={()=>saveEdit(cat.id)}><IC.Check/></button></div>
+              :<div className="flex items-center gap-1"><span className="text-sm font-medium">{fmt(orc)}</span><button className="opacity-40 hover:opacity-100" onClick={()=>startEdit(cat.id,orc)}><IC.Edit/></button></div>}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs" style={{color:'var(--text-muted)',whiteSpace:'nowrap'}}>Real: <span className={real>orc&&orc>0?'text-red-400':real>0?'text-green-400':''}>{fmt(real)}</span></span>
+          {orc>0&&<><div className="progress-bar flex-1" style={{minWidth:40}}><div className="progress-fill" style={{width:`${Math.min(100,pct)}%`,background:bc}}/></div><span className="text-xs font-medium shrink-0" style={{color:bc}}>{pct}%</span></>}
+        </div>
+      </div>
+    );
+  }
+
+  function TotalRow({label,orc,real,bg,color}){
+    return(
+      <div className="flex items-center justify-between px-3 py-2 font-bold text-sm" style={{background:bg}}>
+        <span>{label}</span>
+        <div className="flex gap-4">
+          <span style={{color:'var(--text-muted)'}}>{fmt(orc)}</span>
+          <span style={{color}}>{fmt(real)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="animate-in space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Orçamento — {MONTH_NAMES[parseInt(currentMonth.split('-')[1])-1]}</h1>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-secondary flex items-center gap-2" onClick={()=>{
+            const [y,m]=currentMonth.split('-').map(Number);
+            const prev=new Date(y,m-2,1);
+            const prevMonth=`${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}`;
+            if(window.confirm(`Copiar orçamento de ${MONTH_NAMES[prev.getMonth()]} para ${MONTH_NAMES[m-1]}?`))
+              dispatch({type:'COPY_BUDGET',src:prevMonth,dst:currentMonth});
+          }}><IC.Upload/> Copiar mês anterior</button>
+          <button className="btn btn-secondary flex items-center gap-2" onClick={()=>setCopyModal(true)}><IC.Download/> Copiar para...</button>
+          <button className="btn btn-secondary flex items-center gap-2" onClick={()=>setImportModal(true)}><IC.Upload/> Importar Excel</button>
+        </div>
+      </div>
+      <p className="text-sm" style={{color:'var(--text-muted)'}}>Toque no ✏️ para editar. Verde &lt;80% · Amarelo 80-100% · Vermelho &gt;100%.</p>
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))'}}>
+        <StatCard label="Receita Orçada" value={totOrcRec} color="#22c55e"/>
+        <StatCard label="Receita Realizada" value={totRealRec} color="#86efac"/>
+        <StatCard label="Despesa Orçada" value={totOrcDesp} color="#f59e0b"/>
+        <StatCard label="Despesa Realizada" value={totRealDesp} color={totRealDesp>totOrcDesp?'#ef4444':'#fca5a5'}/>
+      </div>
+      <div className="card p-0 overflow-hidden">
+        <div className="px-3 py-2 text-xs font-bold uppercase tracking-widest" style={{background:'#052e16',color:'#22c55e'}}>Receitas</div>
+        {INCOME_CATS.map(c=><BRow key={c.id} cat={c}/>)}
+        <TotalRow label="Total Receitas" orc={totOrcRec} real={totRealRec} bg="#052e16" color="#86efac"/>
+        <div className="px-3 py-2 text-xs font-bold uppercase tracking-widest" style={{background:'#450a0a',color:'#ef4444'}}>Despesas</div>
+        {EXPENSE_CATS.map(c=><BRow key={c.id} cat={c}/>)}
+        <TotalRow label="Total Despesas" orc={totOrcDesp} real={totRealDesp} bg="#450a0a" color={totRealDesp>totOrcDesp?'#fca5a5':'#86efac'}/>
+      </div>
+      {importModal&&<ImportExcelModal onClose={()=>setImportModal(false)}/>}
+      {copyModal&&<CopyBudgetModal srcMonth={currentMonth} onClose={()=>setCopyModal(false)} dispatch={dispatch}/>}
+    </div>
+  );
+}
+
+function CopyBudgetModal({srcMonth,onClose,dispatch}){
+  const [dst,setDst]=useState('');
+  const [done,setDone]=useState(false);
+  function apply(){
+    if(!dst||dst===srcMonth) return;
+    dispatch({type:'COPY_BUDGET',src:srcMonth,dst});
+    setDone(true);
+    setTimeout(onClose,1000);
+  }
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in" style={{maxWidth:400}}>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold">Copiar Orçamento</h2>
+          <button className="btn btn-secondary p-2" onClick={onClose}><IC.Close/></button>
+        </div>
+        <p className="text-sm mb-4" style={{color:'var(--text-muted)'}}>Todos os valores orçados de <strong>{srcMonth}</strong> serão copiados para o mês selecionado abaixo.</p>
+        <div className="mb-4"><label>Mês de destino</label><input type="month" value={dst} onChange={e=>setDst(e.target.value)} min="2026-01" max="2026-12"/></div>
+        {done&&<div className="text-sm text-green-400 mb-3">Copiado com sucesso!</div>}
+        <div className="flex gap-2">
+          <button className="btn btn-primary flex-1" onClick={apply} disabled={!dst||dst===srcMonth}>Aplicar</button>
+          <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   IMPORTAR EXCEL
+══════════════════════════════════════════════════════════ */
+function ImportExcelModal({onClose}){
+  const {dispatch}=useApp();
+  const [status,setStatus]=useState('');
+  const [preview,setPreview]=useState(null);
+  const [budgetsToImport,setBudgetsToImport]=useState(null);
+  const fileRef=useRef(null);
+
+  function handleFile(e){
+    const file=e.target.files[0]; if(!file) return;
+    setStatus('Lendo arquivo...');
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const wb=XLSX.read(ev.target.result,{type:'array'});
+        const result={}; const prev=[];
+        const sheetMap={jan:'01',fev:'02',mar:'03',abr:'04',maio:'05',mai:'05',jun:'06',jul:'07',ago:'08',set:'09',out:'10',nov:'11',dez:'12'};
+        wb.SheetNames.forEach(name=>{
+          const key=sheetMap[name.toLowerCase()]; if(!key) return;
+          const mes=`2026-${key}`;
+          const ws=wb.Sheets[name];
+          const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+          const catMap={'Salário Bruto':'sal','Função Gratificada/Cargo em Comissão':'fg','13º Salário e Férias':'dec','Aluguéis':'alg','Outras Rendas/Ajustes':'orend','Supermercado':'sup','Energia Elétrica':'ener','celular':'cel','provedor de Internet':'inet','Impostos':'imp','Previdência Social':'prev','Empréstimos':'emp','Investimentos':'inv','Outros/ajustes':'out'};
+          rows.forEach(row=>{
+            const label=String(row[0]||'').trim();
+            const val=row[1];
+            const catId=catMap[label];
+            if(catId&&val!=null&&!isNaN(val)&&val>0){ result[`${mes}_${catId}`]=val; }
+          });
+          prev.push({mes,count:Object.keys(result).filter(k=>k.startsWith(mes)).length});
+        });
+        setBudgetsToImport(result);
+        setPreview(prev);
+        setStatus(`Encontrados ${Object.keys(result).length} valores em ${prev.length} meses.`);
+      }catch(err){ setStatus('Erro ao ler arquivo: '+err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function apply(){
+    if(!budgetsToImport) return;
+    dispatch({type:'IMPORT_BUDGETS',budgets:budgetsToImport});
+    setStatus('Importado com sucesso!');
+    setTimeout(onClose,1000);
+  }
+
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold">Importar do Excel</h2>
+          <button className="btn btn-secondary p-2" onClick={onClose}><IC.Close/></button>
+        </div>
+        <p className="text-sm mb-4" style={{color:'var(--text-muted)'}}>Selecione o arquivo <strong>Orçamento 2026 (Luciano).xlsx</strong> para importar os valores orçados mensais.</p>
+        <div className="mb-4 p-4 rounded-lg border-2 border-dashed text-center cursor-pointer" style={{borderColor:'var(--border)'}} onClick={()=>fileRef.current.click()}>
+          <IC.Upload/>
+          <div className="mt-2 text-sm" style={{color:'var(--text-muted)'}}>Clique para selecionar o arquivo .xlsx</div>
+          <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleFile} style={{display:'none'}}/>
+        </div>
+        {status&&<div className="text-sm mb-3" style={{color:'var(--text-muted)'}}>{status}</div>}
+        {preview&&<div className="mb-4 max-h-40 overflow-y-auto">
+          <table><thead><tr><th>Mês</th><th>Valores encontrados</th></tr></thead>
+          <tbody>{preview.map(p=><tr key={p.mes}><td>{p.mes}</td><td>{p.count} categorias</td></tr>)}</tbody></table>
+        </div>}
+        <div className="flex gap-2">
+          {budgetsToImport&&<button className="btn btn-primary flex-1" onClick={apply}>Aplicar Importação</button>}
+          <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   CREDIT CARDS
+══════════════════════════════════════════════════════════ */
+function CreditCards(){
+  const {state,dispatch}=useApp();
+  const {cards,invoices,transactions}=state;
+  const [showForm,setShowForm]=useState(false);
+  const [editCard,setEditCard]=useState(null);
+  const [selectedInv,setSelectedInv]=useState(null);
+
+  function delCard(id){ if(window.confirm('Excluir cartão? Todas as faturas associadas também serão removidas.')) dispatch({type:'DELETE_CARD',id}); }
+
+  return(
+    <div className="animate-in space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Cartões de Crédito</h1>
+        <button className="btn btn-primary flex items-center gap-2" onClick={()=>setShowForm(true)}><IC.Plus/> Novo Cartão</button>
+      </div>
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
+        {cards.map(card=>{
+          const cardInvs=invoices.filter(i=>i.cardId===card.id).sort((a,b)=>b.invoiceMonth.localeCompare(a.invoiceMonth));
+          const openInv=cardInvs.find(i=>i.status==='open');
+          const hasAlert=cardInvs.some(i=>{ if(i.status==='paid') return false; const d=(new Date(i.dueDate)-new Date(today()))/(1000*60*60*24); return d<=5; });
+          return(
+            <div key={card.id} className="card" style={{borderTop:`3px solid ${card.color}`}}>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{background:card.color+'33',color:card.color}}><IC.Card/></div>
+                  <div>
+                    <div className="font-bold flex items-center gap-2">{card.nome}{hasAlert&&<span className="notif-dot"/>}</div>
+                    <div className="text-xs" style={{color:'var(--text-muted)'}}>Fecha dia {card.closingDay} · Vence dia {card.dueDay}</div>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <button className="btn btn-secondary p-1" onClick={()=>setEditCard(card)}><IC.Edit/></button>
+                  <button className="btn btn-danger p-1" onClick={()=>delCard(card.id)}><IC.Trash/></button>
+                </div>
+              </div>
+              {card.limit>0&&<div className="text-xs mb-3" style={{color:'var(--text-muted)'}}>Limite: {fmt(card.limit)} · Disponível: {fmt(card.limit-(openInv?.total||0))}</div>}
+              {card.limit>0&&openInv&&<div className="mb-3"><div className="progress-bar"><div className="progress-fill" style={{width:`${Math.min(100,(openInv.total/card.limit)*100)}%`,background:card.color}}/></div><div className="text-xs mt-1" style={{color:'var(--text-muted)'}}>{fmt(openInv.total)} de {fmt(card.limit)}</div></div>}
+              <div className="space-y-2">
+                {cardInvs.length===0?<div className="text-sm" style={{color:'var(--text-subtle)'}}>Nenhuma fatura.</div>
+                :cardInvs.map(inv=>{
+                  const soon=(new Date(inv.dueDate)-new Date(today()))/(1000*60*60*24)<=5&&inv.status!=='paid';
+                  return <div key={inv.id} className="flex items-center justify-between p-2 rounded-lg" style={{background:'var(--bg-page)',border:soon?'1px solid #ea580c':'none'}}>
+                    <div><div className="text-sm font-medium">{inv.invoiceMonth}</div><div className="text-xs" style={{color:'var(--text-subtle)'}}>Vence {fmtDate(inv.dueDate)}{soon&&' ⚠️'}</div></div>
+                    <div className="text-right mr-2"><div className="font-bold text-sm">{fmt(inv.total)}</div><StatusBadge status={inv.status}/></div>
+                    <div className="flex gap-1">
+                      <button className="btn btn-secondary p-1 text-xs" onClick={()=>setSelectedInv(inv)}>Ver</button>
+                      {inv.status==='open'&&<button className="btn btn-secondary p-1 text-xs" onClick={()=>dispatch({type:'CLOSE_INVOICE',id:inv.id})}>Fechar</button>}
+                      {inv.status==='closed'&&<button className="btn btn-primary p-1 text-xs" onClick={()=>dispatch({type:'PAY_INVOICE',id:inv.id})}>Pagar</button>}
+                    </div>
+                  </div>;
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {(showForm||editCard)&&<CardForm card={editCard} onClose={()=>{setShowForm(false);setEditCard(null);}} dispatch={dispatch}/>}
+      {selectedInv&&<InvoiceDetail invoice={selectedInv} transactions={transactions} cards={cards} onClose={()=>setSelectedInv(null)} dispatch={dispatch}/>}
+    </div>
+  );
+}
+
+function CardForm({card,onClose,dispatch}){
+  const isEdit=!!card;
+  const [form,setForm]=useState(card||{nome:'',closingDay:21,dueDay:5,color:'#3b82f6',limit:''});
+  function submit(e){ e.preventDefault(); const c={...form,closingDay:parseInt(form.closingDay),dueDay:parseInt(form.dueDay),limit:parseFloat(String(form.limit).replace(',','.'))||0}; dispatch({type:isEdit?'EDIT_CARD':'ADD_CARD',card:c}); onClose(); }
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in">
+        <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">{isEdit?'Editar Cartão':'Novo Cartão'}</h2><button className="btn btn-secondary p-2" onClick={onClose}><IC.Close/></button></div>
+        <form onSubmit={submit} className="space-y-3">
+          <div><label>Nome</label><input required value={form.nome} onChange={e=>setForm(f=>({...f,nome:e.target.value}))}/></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label>Dia Fechamento</label><input type="number" min="1" max="31" value={form.closingDay} onChange={e=>setForm(f=>({...f,closingDay:e.target.value}))}/></div>
+            <div><label>Dia Vencimento</label><input type="number" min="1" max="31" value={form.dueDay} onChange={e=>setForm(f=>({...f,dueDay:e.target.value}))}/></div>
+          </div>
+          <div><label>Limite (R$)</label><CurrencyInput value={form.limit} onChange={v=>setForm(f=>({...f,limit:v}))}/></div>
+          <div><label>Cor</label><input type="color" style={{height:36,padding:'4px'}} value={form.color} onChange={e=>setForm(f=>({...f,color:e.target.value}))}/></div>
+          <div className="flex gap-2"><button type="submit" className="btn btn-primary flex-1">Salvar</button><button type="button" className="btn btn-secondary" onClick={onClose}>Cancelar</button></div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function InvoiceDetail({invoice,transactions,cards,onClose,dispatch}){
+  const card=cards.find(c=>c.id===invoice.cardId);
+  const txs=transactions.filter(t=>invoice.transactions?.includes(t.id));
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in">
+        <div className="flex items-center justify-between mb-4">
+          <div><h2 className="text-xl font-bold">Fatura {invoice.invoiceMonth}</h2><div className="text-sm" style={{color:'var(--text-muted)'}}>{card?.nome} · Vence {fmtDate(invoice.dueDate)}</div></div>
+          <button className="btn btn-secondary p-2" onClick={onClose}><IC.Close/></button>
+        </div>
+        <div className="flex gap-6 mb-4"><div><div className="text-sm" style={{color:'var(--text-muted)'}}>Total</div><div className="text-2xl font-bold text-blue-400">{fmt(invoice.total)}</div></div><div><div className="text-sm" style={{color:'var(--text-muted)'}}>Status</div><div className="mt-1"><StatusBadge status={invoice.status}/></div></div></div>
+        <div className="space-y-1 max-h-64 overflow-y-auto mb-4">
+          {txs.map(t=>{ const cat=ALL_CATS.find(c=>c.id===t.categoryId); return <div key={t.id} className="flex justify-between p-2 rounded" style={{background:'var(--bg-page)'}}><div><div className="text-sm">{cat?.name||'—'}</div><div className="text-xs" style={{color:'var(--text-subtle)'}}>{fmtDate(t.date)}{t.notes?` · ${t.notes}`:''}</div></div><div className="font-medium text-red-400">{fmt(t.amount)}</div></div>; })}
+        </div>
+        <div className="flex gap-2">
+          {invoice.status==='open'&&<button className="btn btn-secondary flex-1" onClick={()=>{dispatch({type:'CLOSE_INVOICE',id:invoice.id});onClose();}}>Fechar Fatura</button>}
+          {invoice.status==='closed'&&<button className="btn btn-primary flex-1" onClick={()=>{dispatch({type:'PAY_INVOICE',id:invoice.id});onClose();}}>Pagar (+20 XP)</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   METAS
+══════════════════════════════════════════════════════════ */
+function Goals(){
+  const {state,dispatch}=useApp();
+  const {goals,transactions,budgets,currentMonth,gamification}=state;
+  const [showForm,setShowForm]=useState(false);
+  const [form,setForm]=useState({name:'',categoryId:'',targetAmount:'',month:currentMonth,type:'economia'});
+
+  function addGoal(e){
+    e.preventDefault();
+    const g={...form,id:Date.now().toString(),targetAmount:parseFloat(String(form.targetAmount).replace(',','.'))};
+    dispatch({type:'SET_GOALS',goals:[...goals,g]});
+    setShowForm(false);
+    setForm({name:'',categoryId:'',targetAmount:'',month:currentMonth,type:'economia'});
+  }
+  function delGoal(id){ dispatch({type:'SET_GOALS',goals:goals.filter(g=>g.id!==id)}); }
+
+  function calcProgress(goal){
+    const txs=transactions.filter(t=>t.date&&t.date.startsWith(goal.month));
+    if(goal.type==='economia'){
+      const rec=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+      const desp=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+      return Math.max(0,rec-desp);
+    } else if(goal.type==='limite_categoria'){
+      const spent=txs.filter(t=>t.categoryId===goal.categoryId).reduce((s,t)=>s+t.amount,0);
+      return goal.targetAmount-spent;
+    }
+    return 0;
+  }
+
+  return(
+    <div className="animate-in space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Metas de Economia</h1>
+        <button className="btn btn-primary flex items-center gap-2" onClick={()=>setShowForm(true)}><IC.Plus/> Nova Meta</button>
+      </div>
+      {goals.length===0&&!showForm&&<div className="card text-center py-12"><div className="text-4xl mb-3">🎯</div><p style={{color:'var(--text-muted)'}}>Nenhuma meta definida. Crie uma para se motivar!</p></div>}
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
+        {goals.map(goal=>{
+          const prog=calcProgress(goal);
+          const pct=Math.min(100,Math.round((prog/goal.targetAmount)*100));
+          const done=prog>=goal.targetAmount;
+          const cat=ALL_CATS.find(c=>c.id===goal.categoryId);
+          return(
+            <div key={goal.id} className="card" style={{borderLeft:`4px solid ${done?'#22c55e':'#3b82f6'}`}}>
+              <div className="flex items-start justify-between mb-3">
+                <div><div className="font-bold">{goal.name}</div><div className="text-xs mt-1" style={{color:'var(--text-muted)'}}>{goal.month}{cat?` · ${cat.name}`:''}</div></div>
+                <div className="flex items-center gap-2">{done&&<span className="text-green-400 text-xl">✓</span>}<button className="btn btn-danger p-1" onClick={()=>delGoal(goal.id)}><IC.Trash/></button></div>
+              </div>
+              <div className="flex justify-between text-sm mb-2"><span style={{color:'var(--text-muted)'}}>Progresso</span><span className={done?'text-green-400':'text-blue-400'}>{fmt(prog)} / {fmt(goal.targetAmount)}</span></div>
+              <div className="progress-bar"><div className="progress-fill" style={{width:`${pct}%`,background:done?'#22c55e':'#3b82f6'}}/></div>
+              <div className="text-xs mt-1" style={{color:'var(--text-subtle)'}}>{pct}%{done?' — Meta atingida! 🎉':''}</div>
+            </div>
+          );
+        })}
+      </div>
+      {showForm&&<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setShowForm(false)}>
+        <div className="modal animate-in">
+          <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">Nova Meta</h2><button className="btn btn-secondary p-2" onClick={()=>setShowForm(false)}><IC.Close/></button></div>
+          <form onSubmit={addGoal} className="space-y-3">
+            <div><label>Nome da Meta</label><input required value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: Economizar R$ 2.000"/></div>
+            <div><label>Tipo</label>
+              <select value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value}))}>
+                <option value="economia">Economia total do mês (Receitas − Despesas)</option>
+                <option value="limite_categoria">Limite de gasto por categoria</option>
+              </select>
+            </div>
+            {form.type==='limite_categoria'&&<div><label>Categoria</label><select value={form.categoryId} onChange={e=>setForm(f=>({...f,categoryId:e.target.value}))}><option value="">Selecione...</option>{EXPENSE_CATS.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>}
+            <div><label>Valor Alvo (R$)</label><CurrencyInput value={form.targetAmount} onChange={v=>setForm(f=>({...f,targetAmount:v}))} required/></div>
+            <div><label>Mês</label><input type="month" value={form.month} onChange={e=>setForm(f=>({...f,month:e.target.value}))}/></div>
+            <div className="flex gap-2"><button type="submit" className="btn btn-primary flex-1">Criar Meta</button><button type="button" className="btn btn-secondary" onClick={()=>setShowForm(false)}>Cancelar</button></div>
+          </form>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   GAMIFICAÇÃO
+══════════════════════════════════════════════════════════ */
+function Gamification(){
+  const {state}=useApp();
+  const {gamification}=state;
+  const {xp,level,streak,badges,missions}=gamification;
+  const {current,needed,pct}=xpToNext(xp);
+  return(
+    <div className="animate-in space-y-6">
+      <h1 className="text-2xl font-bold">Gamificação</h1>
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))'}}>
+        <div className="card text-center">
+          <div className="text-5xl font-black text-yellow-400 mb-1">Nv.{level}</div>
+          <div className="text-sm mb-3" style={{color:'var(--text-muted)'}}>Nível atual</div>
+          <div className="xp-bar mb-2"><div className="xp-fill" style={{width:`${pct}%`}}/></div>
+          <div className="text-xs mb-2" style={{color:'var(--text-muted)'}}>{current} / {needed} XP para o próximo</div>
+          <div className="text-2xl font-bold text-green-400">{xp} XP total</div>
+        </div>
+        <div className="card text-center"><div className="text-5xl mb-1">🔥</div><div className="text-3xl font-black text-orange-400">{streak}</div><div className="text-sm" style={{color:'var(--text-muted)'}}>dias consecutivos</div><div className="text-xs mt-2" style={{color:'var(--text-subtle)'}}>Lance uma transação por dia!</div></div>
+        <div className="card"><div className="text-sm font-semibold mb-3" style={{color:'var(--text-muted)'}}>Como ganhar XP</div><div className="space-y-2 text-sm">{[['Por lançamento','+5 XP'],['Revisar fatura','+20 XP'],['Mês no Azul','+50 XP'],['Missão semanal','variável']].map(([l,v])=><div key={l} className="flex justify-between"><span>{l}</span><span className="text-green-400">{v}</span></div>)}</div></div>
+      </div>
+      <div className="card"><h2 className="font-semibold mb-4">Badges</h2>
+        <div className="grid gap-3" style={{gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))'}}>
+          {BADGE_DEFS.map(b=>{ const earned=badges.includes(b.id); return <div key={b.id} className="p-3 rounded-lg text-center" style={{background:earned?'#052e16':'var(--bg-page)',border:`1px solid ${earned?'#22c55e':'var(--border)'}`,opacity:earned?1:.5}}><div className="text-3xl mb-1">{b.icon}</div><div className="text-sm font-semibold" style={{color:earned?'#22c55e':'var(--text-subtle)'}}>{b.name}</div><div className="text-xs mt-1" style={{color:'var(--text-subtle)'}}>{b.desc}</div>{earned&&<div className="text-xs text-green-500 mt-1">✓ Conquistado!</div>}</div>; })}
+        </div>
+      </div>
+      <div className="card"><h2 className="font-semibold mb-4">Missões da Semana</h2>
+        <div className="space-y-3">{missions.map(m=>{ const p=Math.min(100,Math.round((m.current/m.target)*100)); return <div key={m.id} className="p-3 rounded-lg" style={{background:'var(--bg-page)'}}><div className="flex justify-between mb-2"><div className="text-sm font-medium">{m.name}</div><div className="flex items-center gap-2"><span className="text-xs text-yellow-400">+{m.xpReward} XP</span>{m.done&&<span className="badge-chip text-xs" style={{background:'#052e16',color:'#86efac'}}>Completa!</span>}</div></div><div className="progress-bar"><div className="progress-fill" style={{width:`${p}%`,background:m.done?'#22c55e':'#3b82f6'}}/></div><div className="text-xs mt-1" style={{color:'var(--text-muted)'}}>{m.current}/{m.target}</div></div>; })}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   VISÃO ANUAL
+══════════════════════════════════════════════════════════ */
+function AnnualView(){
+  const {state}=useApp();
+  const {transactions,budgets,monthBalances}=state;
+  const [showExport,setShowExport]=useState(false);
+
+  const monthlyData=MONTHS.map((m,idx)=>{
+    const mes=`2026-${String(idx+1).padStart(2,'0')}`;
+    const txs=transactions.filter(t=>t.date&&t.date.startsWith(mes));
+    const rec=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+    const desp=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+    const orcRec=INCOME_CATS.reduce((s,c)=>s+(budgets[`${mes}_${c.id}`]||0),0);
+    const orcDesp=EXPENSE_CATS.reduce((s,c)=>s+(budgets[`${mes}_${c.id}`]||0),0);
+    return {mes,label:m.toUpperCase(),rec,desp,saldo:rec-desp,orcRec,orcDesp};
+  });
+
+  const totOrcRec=monthlyData.reduce((s,m)=>s+m.orcRec,0);
+  const totRec=monthlyData.reduce((s,m)=>s+m.rec,0);
+  const totOrcDesp=monthlyData.reduce((s,m)=>s+m.orcDesp,0);
+  const totDesp=monthlyData.reduce((s,m)=>s+m.desp,0);
+
+  // Saldo acumulado real (partindo do saldo inicial do primeiro mês)
+  const saldoAcum=[];
+  let running=getEffectiveSaldoInicial(monthBalances,transactions,'2026-01');
+  monthlyData.forEach((m,i)=>{
+    if(i>0&&monthBalances[m.mes]!=null) running=monthBalances[m.mes];
+    running+=m.saldo;
+    saldoAcum.push(running);
+  });
+
+  function exportExcel(){
+    const ws_data=[['Mês','Rec. Orçada','Rec. Real','Desp. Orçada','Desp. Real','Saldo Real'],...monthlyData.map(m=>[m.label,m.orcRec,m.rec,m.orcDesp,m.desp,m.saldo]),['TOTAL',totOrcRec,totRec,totOrcDesp,totDesp,totRec-totDesp]];
+    const ws=XLSX.utils.aoa_to_sheet(ws_data);
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Anual 2026');
+    XLSX.writeFile(wb,'relatorio_2026.xlsx');
+  }
+
+  function exportPDF(){ window.print(); }
+
+  return(
+    <div className="animate-in space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+        <h1 className="text-2xl font-bold">Visão Anual — 2026</h1>
+        <div className="flex gap-2">
+          <button className="btn btn-secondary flex items-center gap-2" onClick={exportExcel}><IC.Download/> Excel</button>
+          <button className="btn btn-secondary flex items-center gap-2" onClick={exportPDF}><IC.Download/> PDF</button>
+        </div>
+      </div>
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))'}}>
+        <StatCard label="Receita Orçada 2026" value={totOrcRec} color="#22c55e"/>
+        <StatCard label="Receita Realizada" value={totRec} color="#86efac"/>
+        <StatCard label="Despesa Orçada 2026" value={totOrcDesp} color="#f59e0b"/>
+        <StatCard label="Despesa Realizada" value={totDesp} color={totDesp>totOrcDesp?'#ef4444':'#fca5a5'}/>
+      </div>
+      <div className="grid gap-4" style={{gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))'}}>
+        <div className="card"><h3 className="font-semibold mb-3">Receita vs Despesa por Mês</h3>
+          <BarChart labels={monthlyData.map(m=>m.label)} datasets={[{label:'Receita Real',data:monthlyData.map(m=>m.rec),backgroundColor:'#22c55e88',borderColor:'#22c55e',borderWidth:2},{label:'Despesa Real',data:monthlyData.map(m=>m.desp),backgroundColor:'#ef444488',borderColor:'#ef4444',borderWidth:2}]}/>
+        </div>
+        <div className="card"><h3 className="font-semibold mb-3">Evolução do Saldo Acumulado</h3>
+          <LineChart labels={monthlyData.map(m=>m.label)} datasets={[{label:'Saldo Acumulado',data:saldoAcum,borderColor:'#22c55e',backgroundColor:'#22c55e22',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#22c55e'},{label:'Saldo Mensal',data:monthlyData.map(m=>m.saldo),borderColor:'#3b82f6',backgroundColor:'transparent',tension:.4,pointRadius:3,borderDash:[5,5]}]}/>
+        </div>
+      </div>
+      <div className="card p-0 overflow-hidden">
+        <div className="overflow-x-auto"><table>
+          <thead><tr><th>Mês</th><th>Rec. Orçada</th><th>Rec. Real</th><th>Desp. Orçada</th><th>Desp. Real</th><th>Saldo Real</th><th>Saldo Acum.</th></tr></thead>
+          <tbody>
+            {monthlyData.map((m,i)=><tr key={m.mes}><td className="font-medium">{m.label}</td><td style={{color:'var(--text-muted)'}}>{fmt(m.orcRec)}</td><td className="text-green-400">{fmt(m.rec)}</td><td style={{color:'var(--text-muted)'}}>{fmt(m.orcDesp)}</td><td className={m.desp>m.orcDesp&&m.orcDesp>0?'text-red-400':''}>{fmt(m.desp)}</td><td className={m.saldo>=0?'text-green-400':'text-red-400'}>{fmt(m.saldo)}</td><td className={saldoAcum[i]>=0?'text-green-400':'text-red-400'}>{fmt(saldoAcum[i])}</td></tr>)}
+            <tr style={{fontWeight:'bold',background:'var(--bg-card)'}}><td>TOTAL</td><td>{fmt(totOrcRec)}</td><td className="text-green-400">{fmt(totRec)}</td><td>{fmt(totOrcDesp)}</td><td className={totDesp>totOrcDesp?'text-red-400':''}>{fmt(totDesp)}</td><td className={totRec-totDesp>=0?'text-green-400':'text-red-400'}>{fmt(totRec-totDesp)}</td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   MONTH SELECTOR
+══════════════════════════════════════════════════════════ */
+function MonthSelector(){
+  const {state,dispatch}=useApp();
+  const [y,m]=state.currentMonth.split('-');
+  function chg(d){ const nd=new Date(parseInt(y),parseInt(m)-1+d,1); dispatch({type:'SET_MONTH',month:`${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`}); }
+  return <div className="flex items-center gap-1">
+    <button className="btn btn-secondary px-2 py-1 text-sm" onClick={()=>chg(-1)}>‹</button>
+    <span className="text-sm font-medium min-w-28 text-center">{MONTH_NAMES[parseInt(m)-1].slice(0,3)} {y}</span>
+    <button className="btn btn-secondary px-2 py-1 text-sm" onClick={()=>chg(1)}>›</button>
+  </div>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   THEME TOGGLE
+══════════════════════════════════════════════════════════ */
+function ThemeToggle(){
+  const [dark,setDark]=useState(()=>document.documentElement.classList.contains('dark'));
+  function toggle(){
+    const isDark=document.documentElement.classList.toggle('dark');
+    document.documentElement.classList.toggle('light',!isDark);
+    setDark(isDark);
+    localStorage.setItem('cf_theme',isDark?'dark':'light');
+  }
+  return <button className="btn btn-secondary p-2" onClick={toggle} title={dark?'Modo Claro':'Modo Escuro'}>{dark?<IC.Sun/>:<IC.Moon/>}</button>;
+}
+
+/* ══════════════════════════════════════════════════════════
+   NOTIFICATIONS BADGE
+══════════════════════════════════════════════════════════ */
+function useNotifCount(){
+  const {state}=useApp();
+  return state.invoices.filter(i=>{ if(i.status==='paid') return false; const d=(new Date(i.dueDate)-new Date(today()))/(1000*60*60*24); return d<=5; }).length;
+}
+
+/* ══════════════════════════════════════════════════════════
+   APP
+══════════════════════════════════════════════════════════ */
+function App(){
+  const [view,setView]=useState('dashboard');
+  const [showTxForm,setShowTxForm]=useState(false);
+  const [sidebarOpen,setSidebarOpen]=useState(false);
+  const [showBackup,setShowBackup]=useState(false);
+  const {state}=useApp();
+  const {gamification}=state;
+  const notifCount=useNotifCount();
+
+  // Restore theme
+  useEffect(()=>{ const t=localStorage.getItem('cf_theme')||'dark'; document.documentElement.classList.remove('dark','light'); document.documentElement.classList.add(t); },[]);
+
+  const navItems=[
+    {id:'dashboard', label:'Dashboard',    icon:<IC.Dashboard/>},
+    {id:'transactions',label:'Lançamentos',icon:<IC.List/>},
+    {id:'budget',    label:'Orçamento',    icon:<IC.Target/>},
+    {id:'cards',     label:'Cartões',      icon:<IC.Card/>, notif:notifCount},
+    {id:'goals',     label:'Metas',        icon:<IC.Target/>},
+    {id:'gamification',label:'Gamificação',icon:<IC.Trophy/>},
+    {id:'annual',    label:'Visão Anual',  icon:<IC.Calendar/>},
+    {id:'settings',  label:'Configurações',icon:<IC.Settings/>},
+  ];
+
+  return(
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* SIDEBAR */}
+      <aside className={`fixed inset-y-0 left-0 z-40 w-56 flex flex-col transition-transform md:static md:translate-x-0 ${sidebarOpen?'translate-x-0':'-translate-x-full'}`} style={{background:'var(--bg-sidebar)',borderRight:'1px solid var(--border)'}}>
+        <div className="p-4 border-b" style={{borderColor:'var(--border)'}}>
+          <div className="font-black text-lg text-green-400">💰 CF 2026</div>
+          <div className="text-xs mt-0.5" style={{color:'var(--text-subtle)'}}>Controle Financeiro</div>
+        </div>
+        <div className="p-3 border-b" style={{borderColor:'var(--border)'}}>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs" style={{color:'var(--text-muted)'}}>Nv.{gamification.level}</span>
+            <div className="xp-bar flex-1"><div className="xp-fill" style={{width:`${xpToNext(gamification.xp).pct}%`}}/></div>
+            <span className="text-xs text-yellow-400">{gamification.xp}</span>
+          </div>
+          {gamification.streak>0&&<div className="text-xs text-orange-400">🔥 {gamification.streak} dias streak</div>}
+        </div>
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {navItems.map(item=>(
+            <div key={item.id} className={`nav-item ${view===item.id?'active':''}`} onClick={()=>{setView(item.id);setSidebarOpen(false);}}>
+              {item.icon}
+              <span className="flex-1">{item.label}</span>
+              {item.notif>0&&<span className="text-xs font-bold bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center">{item.notif}</span>}
+            </div>
+          ))}
+        </nav>
+        <div className="p-3 space-y-2 border-t" style={{borderColor:'var(--border)'}}>
+          <button className="nav-item w-full" onClick={()=>setShowBackup(true)}>
+            <IC.Download/><span>Backup</span>
+          </button>
+          <MonthSelector/>
+        </div>
+      </aside>
+
+      {sidebarOpen&&<div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={()=>setSidebarOpen(false)}/>}
+
+      {/* MAIN */}
+      <main className="flex-1 flex flex-col min-h-screen overflow-hidden">
+        <header className="flex items-center justify-between px-4 py-3 border-b md:hidden no-print" style={{background:'var(--bg-sidebar)',borderColor:'var(--border)'}}>
+          <button className="btn btn-secondary p-2" onClick={()=>setSidebarOpen(true)}><IC.Menu/></button>
+          <div className="font-black text-green-400">💰 CF 2026</div>
+          <div className="flex items-center gap-2"><MonthSelector/><ThemeToggle/></div>
+        </header>
+        <div className="hidden md:flex items-center justify-end px-6 py-2 border-b no-print" style={{borderColor:'var(--border)'}}>
+          <ThemeToggle/>
+        </div>
+        <div className="flex-1 p-4 md:p-6 overflow-auto" style={{maxWidth:1200,width:'100%',margin:'0 auto'}}>
+          {view==='dashboard'    &&<Dashboard     onNewTx={()=>setShowTxForm(true)}/>}
+          {view==='transactions' &&<Transactions  onNewTx={()=>setShowTxForm(true)}/>}
+          {view==='budget'       &&<Budget/>}
+          {view==='cards'        &&<CreditCards/>}
+          {view==='goals'        &&<Goals/>}
+          {view==='gamification' &&<Gamification/>}
+          {view==='annual'       &&<AnnualView/>}
+          {view==='settings'     &&<Settings/>}
+        </div>
+      </main>
+      {showTxForm&&<TransactionForm onClose={()=>setShowTxForm(false)}/>}
+      {showBackup&&<BackupModal onClose={()=>setShowBackup(false)}/>}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   CONFIGURAÇÕES
+══════════════════════════════════════════════════════════ */
+function Settings(){
+  const {state,dispatch}=useApp();
+  const {monthBalances,transactions}=state;
+  const [vals,setVals]=useState(()=>{
+    const v={};
+    MONTHS.forEach((_,i)=>{ const m=`2026-${String(i+1).padStart(2,'0')}`; v[m]=monthBalances[m]!=null?String(monthBalances[m]).replace('.',','):''; });
+    return v;
+  });
+  const [saved,setSaved]=useState({});
+
+  function saveMonth(month){
+    const raw=vals[month];
+    const num=raw===''?null:parseFloat(raw.replace(',','.'));
+    if(raw!==''&&isNaN(num)) return;
+    dispatch({type:'SET_MONTH_BALANCE',month,value:num});
+    setSaved(s=>({...s,[month]:true}));
+    setTimeout(()=>setSaved(s=>({...s,[month]:false})),1500);
+  }
+
+  function resetAll(){
+    if(window.confirm('Tem certeza? TODOS os dados serão apagados permanentemente!')){
+      localStorage.removeItem('cf_v3');
+      window.location.reload();
+    }
+  }
+
+  return(
+    <div className="animate-in space-y-6">
+      <h1 className="text-2xl font-bold">Configurações</h1>
+
+      <div className="card">
+        <h2 className="font-semibold mb-1">Saldos Iniciais por Mês</h2>
+        <p className="text-sm mb-4" style={{color:'var(--text-muted)'}}>
+          Defina o saldo inicial de cada mês. Se deixar em branco, o valor é calculado automaticamente a partir do mês anterior.
+          O saldo final de cada mês = saldo inicial + receitas − despesas.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <thead><tr><th>Mês</th><th>Saldo Inicial (R$)</th><th>Calculado Auto</th><th>Saldo Final Previsto</th><th></th></tr></thead>
+            <tbody>
+              {MONTHS.map((_,i)=>{
+                const month=`2026-${String(i+1).padStart(2,'0')}`;
+                const isManual=monthBalances[month]!=null;
+                const autoVal=getEffectiveSaldoInicial(monthBalances,transactions,month);
+                const txs=transactions.filter(t=>t.date&&t.date.startsWith(month));
+                const rec=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+t.amount,0);
+                const desp=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+t.amount,0);
+                const saldoFinal=autoVal+rec-desp;
+                return(
+                  <tr key={month}>
+                    <td className="font-medium">{MONTH_NAMES[i].slice(0,3)} 2026</td>
+                    <td style={{width:160}}>
+                      <CurrencyInput style={{padding:'4px 8px'}} value={vals[month]} onChange={v=>setVals(s=>({...s,[month]:String(v).replace('.',',')})) }
+                        onKeyDown={e=>e.key==='Enter'&&saveMonth(month)} placeholder="Auto"/>
+                    </td>
+                    <td className="text-sm" style={{color:isManual?'var(--text-subtle)':'var(--text-muted)'}}>{isManual?'—':fmt(autoVal)}</td>
+                    <td className={`text-sm font-medium ${saldoFinal>=0?'text-green-400':'text-red-400'}`}>{fmt(saldoFinal)}</td>
+                    <td>
+                      <div className="flex gap-1 items-center">
+                        <button className="btn btn-primary p-1 text-xs" onClick={()=>saveMonth(month)}>{saved[month]?'✓':'Salvar'}</button>
+                        {isManual&&<button className="btn btn-secondary p-1 text-xs" onClick={()=>{setVals(s=>({...s,[month]:''}));dispatch({type:'SET_MONTH_BALANCE',month,value:null});}}>Auto</button>}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2 className="font-semibold mb-1" style={{color:'#ef4444'}}>Zona de Perigo</h2>
+        <p className="text-sm mb-4" style={{color:'var(--text-muted)'}}>Estas ações são irreversíveis. Faça um backup antes de prosseguir.</p>
+        <button className="btn btn-danger" onClick={resetAll}>Apagar todos os dados</button>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   BACKUP / RESTAURAÇÃO
+══════════════════════════════════════════════════════════ */
+function BackupModal({onClose}){
+  const {state,dispatch}=useApp();
+  const fileRef=useRef(null);
+  const [msg,setMsg]=useState('');
+
+  function exportBackup(){
+    const data=JSON.stringify({version:'cf2026-v1',exportedAt:new Date().toISOString(),state},null,2);
+    const blob=new Blob([data],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`backup_cf2026_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg('Backup exportado com sucesso!');
+  }
+
+  function importBackup(e){
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const parsed=JSON.parse(ev.target.result);
+        if(!parsed.state) throw new Error('Arquivo inválido');
+        if(!window.confirm('Isso irá SUBSTITUIR todos os dados atuais. Confirma?')) return;
+        localStorage.setItem('cf_v3',JSON.stringify(parsed.state));
+        setMsg('Backup restaurado! Recarregando...');
+        setTimeout(()=>window.location.reload(),1200);
+      }catch(err){ setMsg('Erro ao importar: '+err.message); }
+    };
+    reader.readAsText(file);
+  }
+
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal animate-in">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold">Backup dos Dados</h2>
+          <button className="btn btn-secondary p-2" onClick={onClose}><IC.Close/></button>
+        </div>
+        <div className="space-y-4">
+          <div className="p-4 rounded-xl" style={{background:'var(--bg-page)',border:'1px solid var(--border)'}}>
+            <div className="font-semibold mb-1 text-green-400">📤 Exportar Backup</div>
+            <p className="text-sm mb-3" style={{color:'var(--text-muted)'}}>Baixa um arquivo <code>.json</code> com todos os seus dados (lançamentos, orçamentos, cartões, metas, gamificação). Guarde em local seguro.</p>
+            <button className="btn btn-primary flex items-center gap-2" onClick={exportBackup}><IC.Download/> Baixar Backup</button>
+          </div>
+          <div className="p-4 rounded-xl" style={{background:'var(--bg-page)',border:'1px solid var(--border)'}}>
+            <div className="font-semibold mb-1 text-blue-400">📥 Restaurar Backup</div>
+            <p className="text-sm mb-3" style={{color:'var(--text-muted)'}}>Selecione um arquivo de backup para restaurar os dados. <strong style={{color:'#f87171'}}>Atenção: os dados atuais serão substituídos.</strong></p>
+            <button className="btn btn-secondary flex items-center gap-2" onClick={()=>fileRef.current.click()}><IC.Upload/> Selecionar Arquivo</button>
+            <input ref={fileRef} type="file" accept=".json" style={{display:'none'}} onChange={importBackup}/>
+          </div>
+          {msg&&<div className="text-sm font-medium text-center" style={{color:'#86efac'}}>{msg}</div>}
+          <div className="p-3 rounded-lg text-sm" style={{background:'#1e3a5f',color:'#93c5fd'}}>
+            💡 <strong>Dica:</strong> Faça backup sempre que fizer lançamentos importantes. Assim, se trocar de celular ou limpar o navegador, não perde nada.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   SERVICE WORKER REGISTER
+══════════════════════════════════════════════════════════ */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<AppProvider><App/></AppProvider>);
+</script>
+</body>
+</html>
